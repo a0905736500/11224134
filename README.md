@@ -102,11 +102,11 @@ ImageNet 表現明顯優於參考文章的 ResNet50（top-1 約 82–83% 對約 
 | AUC | 0.9970 | 0.9970 |
 | TP / TN / FP / FN | 2332 / 2100 / 40 / 63 | 2332 / 2099 / 41 / 63 |
 
-![訓練曲線](results/training_curves.png)
+![訓練曲線](results/曲線圖.png)
 
-![混淆矩陣與 ROC 曲線](results/confusion_matrix_roc.png)
+![混淆矩陣與 ROC 曲線](results/ROC.png)
 
-![Grad-CAM 熱區圖](results/gradcam.png)
+![Grad-CAM 熱區圖](results/熱區圖.png)
 
 ### 結果分析
 

@@ -15,6 +15,6 @@
 
 ## 圖表
 
-- `training_curves.png`：訓練／驗證 loss 與驗證 accuracy、AUC 曲線
-- `confusion_matrix_roc.png`：測試集混淆矩陣（門檻 0.5）與 ROC 曲線
-- `gradcam.png`：Grad-CAM 熱區圖（範例陽性影像，預測機率 0.9741）
+- `曲線圖.png`：訓練／驗證 loss 與驗證 accuracy、AUC 曲線
+- `ROC.png`：測試集混淆矩陣（門檻 0.5）與 ROC 曲線
+- `熱區圖.png`：Grad-CAM 熱區圖（範例陽性影像，預測機率 0.9741）
