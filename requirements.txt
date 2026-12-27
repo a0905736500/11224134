@@ -1,0 +1,12 @@
+# Google Colab 已內建 PyTorch / torchvision / scikit-learn / matplotlib / seaborn / pandas
+# notebook 第一格會自動安裝以下套件，本機執行時請一併安裝
+timm
+datasets
+torch
+torchvision
+scikit-learn
+matplotlib
+seaborn
+pandas
+numpy
+Pillow
