@@ -90,27 +90,33 @@ ImageNet 表現明顯優於參考文章的 ResNet50（top-1 約 82–83% 對約 
 
 ## 四、實驗結果
 
-**待實測。** 尚未在 Google Colab 實際執行前，不預填任何數字。
-執行 notebook 後，把指標填入下表，圖表放進 `results/` 資料夾。
+以下為 2026/12/27 在 Google Colab（T4 GPU）實際執行 notebook 的結果，
+測試集共 4,535 張（COVID-19 2,395 張、Normal 2,140 張），測試集僅在最後評估一次。
 
-| 指標（測試集） | 門檻 0.5 | 驗證集 Youden 門檻 |
+| 指標（測試集） | 門檻 0.5 | 驗證集 Youden 門檻（0.4923） |
 |---|---|---|
-| Accuracy | 待實測 | 待實測 |
-| Sensitivity（COVID-19） | 待實測 | 待實測 |
-| Specificity | 待實測 | 待實測 |
-| Precision（COVID-19） | 待實測 | 待實測 |
-| AUC | 待實測 | 待實測 |
-| TP / TN / FP / FN | 待實測 | 待實測 |
-| 最佳驗證 AUC | 待實測 | — |
+| Accuracy | 0.9773 | 0.9771 |
+| Sensitivity（COVID-19） | 0.9737 | 0.9737 |
+| Specificity | 0.9813 | 0.9808 |
+| Precision（COVID-19） | 0.9831 | 0.9827 |
+| AUC | 0.9970 | 0.9970 |
+| TP / TN / FP / FN | 2332 / 2100 / 40 / 63 | 2332 / 2099 / 41 / 63 |
 
-### 結果分析（實測後填寫）
+![訓練曲線](results/training_curves.png)
 
-- 先看 AUC 判斷整體區分能力，再看 sensitivity 與 specificity 的取捨：篩檢場景更怕漏診（FN），sensitivity 偏低時即使 accuracy 高也要謹慎。
-- 比較兩個門檻的結果，說明門檻調整如何影響漏診與誤報的平衡。
-- 檢查 Grad-CAM 熱區：若主要落在肺部以外，代表可能學到捷徑特徵，必須指出，不能只報好數字。
-- 與參考文章只能比較方法嚴謹度，不能直接比較準確率，因為資料集與切分方式不同。
+![混淆矩陣與 ROC 曲線](results/confusion_matrix_roc.png)
 
-詳細的訓練曲線、混淆矩陣、ROC 與 Grad-CAM 圖請見 notebook 輸出與 `results/` 資料夾。
+![Grad-CAM 熱區圖](results/gradcam.png)
+
+### 結果分析
+
+- **整體區分能力**：測試集 AUC 達 0.9970，accuracy 0.9773，顯示 ConvNeXt-Tiny 遷移學習在此資料集上能有效區分 COVID-19 與正常胸部 X 光。訓練曲線顯示驗證 AUC 從第一個 epoch 起即在 0.96 以上，後期穩定接近 0.99 以上，驗證 accuracy 約 0.97，未見明顯過擬合（train/val loss 後期同步下降至約 0.16）。
+- **漏診與誤報的取捨**：門檻 0.5 時 sensitivity 為 0.9737（2,395 張陽性漏掉 63 張），specificity 為 0.9813（2,140 張正常誤報 40 張）。篩檢場景通常更怕漏診，若要再提高 sensitivity，可降低門檻，但會增加誤報，需依使用情境取捨。
+- **門檻選擇**：驗證集 Youden 指數選出的門檻為 0.4923，與固定門檻 0.5 非常接近，測試結果幾乎相同（僅多 1 張誤報），表示模型機率校準良好，固定門檻 0.5 已足夠。
+- **Grad-CAM 檢查（重要限制）**：範例陽性影像（預測機率 0.9741）的熱區除了下肺野一帶有反應外，**最強的熱區落在影像上方兩側肩部／邊緣區域**，而非典型肺部病灶位置。這提示模型可能部分依賴與疾病無關的捷徑特徵（例如不同來源影像的邊緣、標記或拍攝差異）。因此即使指標很高，也不能直接推論模型學到的是真正的病理特徵，臨床泛化能力需以外部資料集再驗證；後續可考慮肺野裁切（lung cropping）或遮罩前處理，迫使模型專注於肺部區域。
+- **與參考文章比較**：兩者資料集與切分方式不同，不能直接比較準確率；本專案的改進在於資料量與切分嚴謹度（測試集不參與選模）、現代預訓練模型，以及 sensitivity／specificity／AUC／門檻選擇與 Grad-CAM 等完整評估。
+
+詳細圖表見 `results/` 資料夾，原始指標見 notebook 最後儲存格輸出。
 
 ## 五、與參考文章的差異
 
@@ -137,7 +143,7 @@ ImageNet 表現明顯優於參考文章的 ResNet50（top-1 約 82–83% 對約 
 | 確認規範 | 轉達老師說明（AI 工具、Colab 新模組、1/5 前、最後上 GitHub） | 提出新模組方案 | 確認期限與作法方向 |
 | 模型選型 | 要求不用過時作法 | 查證 ConvNeXt / EfficientNetV2，建議 ConvNeXt-Tiny | 確認 Colab 免費 GPU 可執行 |
 | 資料集 | — | 指出 CoronaHack 陽性過少，改用 COVID-QU-Ex 並查證數量 | 確認標籤定義與切分 |
-| 程式撰寫 | 要求可直接在 Colab 執行 | 產生 notebook（安裝、載入、訓練、評估、Grad-CAM） | 上傳 Colab 實際執行（待完成） |
+| 程式撰寫 | 要求可直接在 Colab 執行 | 產生 notebook（安裝、載入、訓練、評估、Grad-CAM） | 上傳 Colab 實際執行（2026/12/27 完成，T4 GPU） |
 | 報告與上傳 | 參考別組 GitHub 範例格式 | 整理 README 報告與 repo 結構 | 填入實測數字、補學號、推送 GitHub |
 
 心得：AI 工具最有價值的是快速查證與產生可執行程式，但關鍵決策（模型、資料集、切分）
@@ -164,7 +170,7 @@ ImageNet 表現明顯優於參考文章的 ResNet50（top-1 約 82–83% 對約 
 ```text
 .
 ├── COVID19胸部X光分類.ipynb   # 主程式（Google Colab 執行）
-├── results/                    # Colab 實測結果與圖表（待實測後放入）
+├── results/                    # Colab 實測結果與圖表
 ├── requirements.txt
 ├── .gitignore                  # 模型權重與資料集不進 GitHub
 └── README.md                   # 本報告
