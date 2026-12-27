@@ -1,16 +1,20 @@
-# 實驗結果（待實測）
+# 實驗結果
 
-在 Google Colab 執行 `COVID19胸部X光分類.ipynb` 後，
-把下載的結果檔放進這個資料夾並 commit：
+2026/12/27 在 Google Colab（T4 GPU）實際執行 `COVID19胸部X光分類.ipynb` 的結果。
 
-- `metrics.json`
-- `test_metrics.csv`
-- `history.csv`
-- `sample_images.png`
-- `training_curves.png`
-- `confusion_matrix.png`
-- `roc_curve.png`
-- `gradcam.png`
+| 指標（測試集，門檻 0.5） | 值 |
+|---|---|
+| Accuracy | 0.9773 |
+| Sensitivity（COVID-19） | 0.9737 |
+| Specificity | 0.9813 |
+| Precision（COVID-19） | 0.9831 |
+| AUC | 0.9970 |
+| TP / TN / FP / FN | 2332 / 2100 / 40 / 63 |
 
-注意：`best_model.pth` 模型權重較大，已被 `.gitignore` 排除，不要上傳到 GitHub。
-實測數字以 Colab 實際執行結果為準，不要預填或修改數字。
+驗證集 Youden 門檻 0.4923：accuracy 0.9771、sensitivity 0.9737、specificity 0.9808、precision 0.9827、TP/TN/FP/FN = 2332/2099/41/63。
+
+## 圖表
+
+- `training_curves.png`：訓練／驗證 loss 與驗證 accuracy、AUC 曲線
+- `confusion_matrix_roc.png`：測試集混淆矩陣（門檻 0.5）與 ROC 曲線
+- `gradcam.png`：Grad-CAM 熱區圖（範例陽性影像，預測機率 0.9741）
